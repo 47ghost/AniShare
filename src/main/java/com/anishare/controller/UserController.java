@@ -2,11 +2,11 @@ package com.anishare.controller;
 
 
 
-import com.anishare.config.NoAuth;
 import com.anishare.entity.Result;
 import com.anishare.entity.User;
 import com.anishare.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -26,12 +26,12 @@ public class UserController {
 
 
 /**
- * NoAuth注解测试
+ * NoAutoApi注解测试
 
 
     @Operation(summary = "使用id查询用户")
     @GetMapping("/{id}")
-    @NoAuth
+    @NoAutoApi
     public Result<User> getById(Long id) {
         User user = new User();
 
@@ -40,8 +40,12 @@ public class UserController {
     */
 
     @Operation(summary = "查询所有用户")
+    //@Tag(name="这是一个注解",description = "描述")
+
+    @PreAuthorize("hasRole('ADMIN') or hasRole('USER')")
     @GetMapping
     public Result<List<User>> list() {
+        System.out.println("查询所有用户");
         return Result.success(userService.listAll());
     }
 

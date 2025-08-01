@@ -11,6 +11,8 @@ spring:
     password: Dxy654321
   jpa:
     open-in-view: false
+    hibernate:
+      ddl-auto: update
 
 
 springdoc:
@@ -18,8 +20,7 @@ springdoc:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
-    operationsSorter: alpha
-    tagsSorter: alpha
+  packages-to-scan: com.anishare.controller
 
 logging:
     level:

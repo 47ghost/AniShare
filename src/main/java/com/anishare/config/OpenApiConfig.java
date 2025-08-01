@@ -3,6 +3,7 @@ package com.anishare.config;
 
 import com.anishare.util.ApiScan;
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.media.*;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Bean;
@@ -52,6 +53,11 @@ public class OpenApiConfig {
 
 
     @Bean
+    public OpenAPI baseOpenAPI() {
+        return new OpenAPI().info(getApiInfo());
+    }
+
+    @Bean
     public OpenApiCustomizer globalResponseCustomiser() {
         return openApi -> openApi.getPaths().forEach((path, pathItem) -> {
             pathItem.readOperations().forEach(op -> {
@@ -67,7 +73,7 @@ public class OpenApiConfig {
                 for (Class<?> controller : controllerClasses) {
                     for (java.lang.reflect.Method method : controller.getDeclaredMethods()) {
                         if (method.getName().equals(operationId)
-                                && method.isAnnotationPresent(com.anishare.config.NoAuth.class)) {
+                                && method.isAnnotationPresent(NoAutoApi.class)) {
                             skip = true;
                             break;
                         }
@@ -107,5 +113,16 @@ public class OpenApiConfig {
         });
     }
 
+
+
+
+
+
+    public Info getApiInfo() {
+        return new Info()
+                .title("AniShare API")
+                .version("1.0.0")
+                .description("AniShare 是一个开源的二次元资源分享平台.");
+    }
 }
 
