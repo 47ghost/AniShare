@@ -1,6 +1,7 @@
 package com.anishare.entity;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import lombok.Data;
@@ -8,7 +9,11 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
+
+@Schema(description = "用户实体类")
 @Entity
 @Table(name = "users")
 @Data
@@ -30,4 +35,17 @@ public class User {
     private LocalDateTime createdAt;
     @UpdateTimestamp
     private LocalDateTime updatedAt;
+
+
+    @ManyToMany
+    @JsonIgnore
+    @JoinTable(name="image_likes",
+            joinColumns = @JoinColumn(name="user_id"),
+            inverseJoinColumns = @JoinColumn(name="image_id"),
+            uniqueConstraints = @UniqueConstraint(columnNames = {"id"})
+    )
+    private Set<ImageEntity> likedImages=new HashSet<>();
+
+
+
 }

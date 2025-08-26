@@ -1,6 +1,6 @@
 package com.anishare.exception;
 
-import com.anishare.entity.Result;
+import com.anishare.dto.Result;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authorization.AuthorizationDeniedException;

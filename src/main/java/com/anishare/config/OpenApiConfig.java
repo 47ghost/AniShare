@@ -2,20 +2,16 @@ package com.anishare.config;
 
 
 import com.anishare.util.ApiScan;
-import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.media.*;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Bean;
-
-
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
 import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 
-import io.swagger.v3.oas.models.security.SecurityRequirement;
 
 import java.util.List;
 
@@ -52,10 +48,7 @@ public class OpenApiConfig {
 */
 
 
-    @Bean
-    public OpenAPI baseOpenAPI() {
-        return new OpenAPI().info(getApiInfo());
-    }
+
 
     @Bean
     public OpenApiCustomizer globalResponseCustomiser() {
@@ -81,6 +74,23 @@ public class OpenApiConfig {
                     if (skip) break;
                 }
                 if (skip) return;
+
+                // 添加通用请求头参数
+                if (op.getParameters() == null) {
+                    op.setParameters(new java.util.ArrayList<>());
+                }
+
+
+
+                io.swagger.v3.oas.models.parameters.Parameter myheadParam = new io.swagger.v3.oas.models.parameters.Parameter()
+                        .name("Authorization")
+                        .in("header")
+                        .description("测试用令牌")
+                        .required(false)
+                        .schema(new StringSchema()
+                        .example("eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJhZG1pbiIsInJvbGUiOiJST0xFX0FETUlOIiwiZXhwIjoxNzU3Mjk3NTE0fQ.wOy7xY1NdF-vA422Ahic1O0lQTEzufss0hz06kFGYLY"));
+                op.addParametersItem(myheadParam);
+
 
                 ApiResponses rs = op.getResponses();
 
@@ -108,7 +118,6 @@ public class OpenApiConfig {
                                 new MediaType().schema(errorSchema)
                         ))
                 );
-                op.addSecurityItem(new SecurityRequirement().addList("BearerAuth"));
             });
         });
     }

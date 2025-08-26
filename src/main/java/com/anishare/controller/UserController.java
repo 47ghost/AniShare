@@ -2,10 +2,11 @@ package com.anishare.controller;
 
 
 
-import com.anishare.entity.Result;
+import com.anishare.dto.Result;
 import com.anishare.entity.User;
 import com.anishare.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,6 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+
+@Slf4j
 @RestController
 @RequestMapping("/users")
 public class UserController {
@@ -42,10 +45,10 @@ public class UserController {
     @Operation(summary = "查询所有用户")
     //@Tag(name="这是一个注解",description = "描述")
 
-    @PreAuthorize("hasRole('ADMIN') or hasRole('USER')")
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
     public Result<List<User>> list() {
-        System.out.println("查询所有用户");
+        log.info("查询所有用户");
         return Result.success(userService.listAll());
     }
 

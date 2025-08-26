@@ -4,7 +4,7 @@ package com.anishare.controller;
 import com.anishare.dto.auth.LoginRequest;
 import com.anishare.dto.auth.LoginResponse;
 import com.anishare.dto.auth.RegisterRequest;
-import com.anishare.entity.Result;
+import com.anishare.dto.Result;
 import com.anishare.entity.User;
 import com.anishare.exception.BusinessException;
 import com.anishare.exception.UnauthorizedException;
@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import static com.anishare.entity.Result.success;
+import static com.anishare.dto.Result.success;
 
 @RestController
 @Slf4j
@@ -54,7 +54,7 @@ public class AuthController {
 
 
             String token= JwtUtils.generateJwt(loginUser);
-            LoginResponse loginResponse = new LoginResponse(token);
+            LoginResponse loginResponse = new LoginResponse(loginUser.getId(), loginUser.getUsername(), token);
             log.info("用户 {} 登录成功", loginRequest.getUsername());
             return Result.success(loginResponse);
         }catch (org.springframework.security.authentication.BadCredentialsException e){

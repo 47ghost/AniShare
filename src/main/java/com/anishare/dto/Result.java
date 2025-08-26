@@ -1,9 +1,7 @@
-package com.anishare.entity;
+package com.anishare.dto;
 
 
-import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import lombok.Data;
 
 
@@ -18,7 +16,7 @@ public class Result<T> {
     @Schema(description = "返回数据")
     private T data;
 
-    protected Result(int code, String message, T data) {
+    public Result(int code, String message, T data) {
         this.code = code;
         this.message = message;
         this.data = data;
