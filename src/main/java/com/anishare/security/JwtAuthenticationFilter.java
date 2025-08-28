@@ -37,7 +37,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             try {
                 Claims claims = JwtUtils.parseJWT(token);
                 String username = claims.get("username", String.class);
-                log.info("JWT解析成功，用户名: {}", username);
+                //log.info("JWT解析成功，用户名: {}", username);
 
                 if (SecurityContextHolder.getContext().getAuthentication() == null) {
                     UserDetails user = userDetailsService.loadUserByUsername(username);

@@ -19,11 +19,7 @@ public class AniShareApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(AniShareApplication.class, args);
 
-/*		User admin = new User();
-		admin.setId(1L);
-		admin.setUsername("admin");
-		admin.setRole("ROLE_ADMIN");
-		System.out.println(JwtUtils.generateJwt(admin));*/
+
 	}
 	@Bean
 	public CommandLineRunner dataInitializer(

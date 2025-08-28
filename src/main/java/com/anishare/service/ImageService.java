@@ -1,6 +1,7 @@
 package com.anishare.service;
 
 import com.anishare.dto.images.AddImageRequest;
+import com.anishare.dto.images.ImageSearchRequest;
 import com.anishare.entity.ImageEntity;
 import com.anishare.entity.User;
 import org.springframework.data.domain.Page;
@@ -12,5 +13,8 @@ public interface ImageService {
 
     List<ImageEntity> listAll();
 
-    Page<ImageEntity> listImagesByPage(Integer page, Integer size);
+
+    Page<ImageEntity> searchImages(ImageSearchRequest request);
+
+    Page<ImageEntity> listImagesByPage(Integer page, Integer size, String sortBy);
 }
