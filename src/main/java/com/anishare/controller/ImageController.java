@@ -4,6 +4,8 @@ package com.anishare.controller;
 import com.anishare.dto.Result;
 import com.anishare.dto.images.AddImageRequest;
 import com.anishare.dto.images.ImageSearchRequest;
+import com.anishare.dto.images.SearchByIdResponse;
+import com.anishare.dto.images.UpdateImageRequest;
 import com.anishare.entity.ImageEntity;
 import com.anishare.entity.User;
 import com.anishare.service.ImageService;
@@ -41,9 +43,6 @@ public class ImageController {
 
 
 
-
-
-
     @Operation(summary = "添加新图片")
     @PostMapping
     public Result<Void> addImage(@RequestBody AddImageRequest request, @AuthenticationPrincipal UserDetails userDetails) {
@@ -70,6 +69,24 @@ public class ImageController {
         Page<ImageEntity> result = imageService.searchImages(request);
         log.info("用户({})分页查询图片，页码{},数量{}",ByAuthen.getUserName(),request.getPage(),request.getSize());
         return Result.success(result);
+    }
+
+    @Operation(summary = "查询当前用户图片")
+    @GetMapping("/myimages")
+    public Result<Page<ImageEntity>> listMyImagesByPage(@RequestParam Integer page, @RequestParam Integer size,@AuthenticationPrincipal UserDetails userDetails) {
+        User uploader = userService.findByUsername(userDetails.getUsername());
+        Page<ImageEntity> result = imageService.listMyImagesByPage(page, size,uploader.getId());
+        return Result.success(result);
+    }
+
+
+    @Operation(summary = "根据id查询图片详细信息")
+    @GetMapping("/{id}")
+    public Result<SearchByIdResponse> getImageById(@PathVariable Long id) {
+        String visitorName= ByAuthen.getUserName();
+        SearchByIdResponse response= imageService.getImageById(id,visitorName);
+        log.info("用户({})查询图片--id{}",visitorName, id);
+        return Result.success(response);
     }
 
     @Operation(summary = "图片代理接口")
@@ -121,4 +138,45 @@ public class ImageController {
                 .headers(responseHeaders)
                 .body(response.getBody());
     }
+
+    @Operation(summary = "删除图片")
+    @DeleteMapping("/{id}")
+    public Result<Void> deleteImage(@PathVariable Long id) {
+        imageService.deleteImage(id);
+        log.info("用户{}删除了图片--id{}",ByAuthen.getUserName(), id);
+        return Result.success();
+    }
+
+    @Operation(summary = "更新图片信息")
+    @PutMapping
+    public Result<Void> upDateImage(@RequestBody UpdateImageRequest request){
+        imageService.updateImage(request);
+        log.info("用户{}更新了图片--id{}",ByAuthen.getUserName(), request.getId());
+        return Result.success();
+    }
+
+    @Operation(summary = "点赞/取消点赞")
+    @PostMapping("/like/{id}")
+    public Result<Boolean> likeOrUnlikeImage(@PathVariable Long id, @AuthenticationPrincipal UserDetails userDetails) {
+        User user = userService.findByUsername(userDetails.getUsername());
+        Boolean result=imageService.likeOrUnlikeImage(id, user);
+        return Result.success(result);
+
+    }
+
+
+    @Operation(summary = "查询我喜欢的图片")
+    @GetMapping("/liked")
+    public Result<Page<ImageEntity>> getMyLikedImages(
+            @RequestParam Integer page,
+            @RequestParam Integer size,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        User user = userService.findByUsername(userDetails.getUsername());
+        Page<ImageEntity> result = imageService.getMyLikedImages(user.getId(), page, size);
+        log.info("用户{}查询喜欢的图片，页码{}，大小{}", user.getUsername(), page, size);
+        return Result.success(result);
+    }
+
+
+
 }
