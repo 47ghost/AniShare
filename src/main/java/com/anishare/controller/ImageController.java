@@ -24,6 +24,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 
+import java.net.MalformedURLException;
 
 
 @Slf4j
@@ -91,53 +92,44 @@ public class ImageController {
 
     @Operation(summary = "图片代理接口")
     @GetMapping("/proxy")
-    public ResponseEntity<byte[]> proxyImage(@RequestParam String url) {
+    public ResponseEntity<byte[]> proxyImage(@RequestParam String url) throws MalformedURLException {
         log.info("代理请求的URL: {}", url);
-        // 创建 RestTemplate 并配置请求头
-        HttpHeaders headers = new HttpHeaders();
 
-        // 设置更完整的请求头来模拟真实浏览器
-        headers.set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36");
-        headers.set("Accept", "image/webp,image/apng,image/*,*/*;q=0.8");
-        headers.set("Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8");
-        headers.set("Accept-Encoding", "gzip, deflate, br");
-        headers.set("Cache-Control", "no-cache");
-        headers.set("Pragma", "no-cache");
+            HttpHeaders headers = new HttpHeaders();
+            headers.set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
+            headers.set("Accept", "image/webp,image/apng,image/*,*/*;q=0.8");
+            headers.set("Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8");
+            headers.set("Accept-Encoding", "gzip, deflate, br");
+            headers.set("Cache-Control", "no-cache");
+            headers.set("Pragma", "no-cache");
 
-        // 从URL中提取域名作为Referer
-        try {
             java.net.URL parsedUrl = new java.net.URL(url);
             String referer = parsedUrl.getProtocol() + "://" + parsedUrl.getHost();
             headers.set("Referer", referer);
-        } catch (Exception e) {
-            // 如果解析失败，设置为空
-            headers.set("Referer", "");
-        }
 
-        HttpEntity<String> entity = new HttpEntity<>(headers);
+            HttpEntity<String> entity = new HttpEntity<>(headers);
 
-        // 获取图片数据
-        ResponseEntity<byte[]> response = restTemplate.exchange(
-                url,
-                HttpMethod.GET,
-                entity,
-                byte[].class
-        );
+            ResponseEntity<byte[]> response = restTemplate.exchange(
+                    url, HttpMethod.GET, entity, byte[].class
+            );
 
-        // 设置响应头
-        HttpHeaders responseHeaders = new HttpHeaders();
-        if (response.getHeaders().getContentType() != null) {
-            responseHeaders.setContentType(response.getHeaders().getContentType());
-        }
-        responseHeaders.set("Cache-Control", "max-age=86400");
-        responseHeaders.set("Access-Control-Allow-Origin", "*");
+            // 设置响应头，但不设置 CORS 相关头（由 CorsConfig 处理）
+            HttpHeaders responseHeaders = new HttpHeaders();
+            if (response.getHeaders().getContentType() != null) {
+                responseHeaders.setContentType(response.getHeaders().getContentType());
+            }
+            responseHeaders.set("Cache-Control", "max-age=86400");
+            // 移除这行：responseHeaders.set("Access-Control-Allow-Origin", "*");
 
-        log.info("用户({})通过代理访问图片: {}", ByAuthen.getUserName(), url);
+            log.info("用户({})通过代理访问图片: {}", ByAuthen.getUserName(), url);
 
-        return ResponseEntity.ok()
-                .headers(responseHeaders)
-                .body(response.getBody());
+            return ResponseEntity.ok()
+                    .headers(responseHeaders)
+                    .body(response.getBody());
+
+
     }
+
 
     @Operation(summary = "删除图片")
     @DeleteMapping("/{id}")
